@@ -312,7 +312,7 @@ export default function App() {
 
       <main className="main">
         {view === 'home' && (
-          <HomeView state={state} stats={stats} continueTopic={continueTopic}
+          <HomeView state={state} stats={stats} continueTopic={continueTopic} user={user}
             levelProgress={levelProgress} openTopic={openTopic} go={go}
             phaseUnlocked={phaseUnlocked} earnedBadges={earnedBadges} />
         )}
@@ -398,6 +398,10 @@ function SyncBadge({ status, user, onSignIn, onSignOut }) {
   const label = { synced: '☁️ Synced ✓', syncing: '☁️ Syncing…', offline: '📴 Offline (will sync)', error: '⚠️ Sync error' }[status] || '☁️ Synced ✓'
   return (
     <span className="sync-wrap">
+      {user.photoURL && (
+        <img className="user-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer"
+          title={user.displayName || user.email || ''} />
+      )}
       <span className="sync-badge" title={user.email || ''}>{label}</span>
       <button className="link-btn" onClick={onSignOut}>Sign out</button>
     </span>
@@ -442,9 +446,16 @@ function ProgressBar({ value, color }) {
   )
 }
 
-function HomeView({ state, stats, continueTopic, levelProgress, openTopic, go, phaseUnlocked, earnedBadges }) {
+function HomeView({ state, stats, continueTopic, levelProgress, openTopic, go, phaseUnlocked, earnedBadges, user }) {
   const hour = new Date().getHours()
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
+  // Name from the signed-in account: Google profile name first, then the
+  // part of the email before @ (cleaned up), else a generic fallback.
+  const rawName = user?.displayName?.trim()
+    || user?.email?.split('@')[0]?.replace(/[._-]+/g, ' ').replace(/\d+$/, '').trim()
+  const firstName = rawName
+    ? rawName.split(/\s+/)[0].replace(/^./, (c) => c.toUpperCase())
+    : 'Developer'
   const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7))
   const daysThisWeek = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(weekStart); d.setDate(d.getDate() + i)
@@ -459,7 +470,7 @@ function HomeView({ state, stats, continueTopic, levelProgress, openTopic, go, p
     <>
       <section className="dash-hero">
         <div className="dash-hero-text">
-          <h1>{greeting}, Jaimin 👋</h1>
+          <h1>{greeting}, {firstName} 👋</h1>
           <p>MERN + TypeScript + Next.js + System Design — one cold-coded topic at a time.
              Tick only what you have coded from a blank file.</p>
           <div className="level-row">
